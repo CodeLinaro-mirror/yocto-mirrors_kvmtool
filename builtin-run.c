@@ -839,12 +839,12 @@ static struct kvm *kvm_cmd_run_init(int argc, const char **argv)
 		kvm_run_set_real_cmdline(kvm);
 
 	if (kvm->cfg.kernel_filename) {
-		pr_info("# %s run -k %s -m %Lu -c %d --name %s", KVM_BINARY_NAME,
+		pr_info("# %s run -k %s -m %llu -c %d --name %s", KVM_BINARY_NAME,
 			kvm->cfg.kernel_filename,
 			(unsigned long long)kvm->cfg.ram_size >> MB_SHIFT,
 			kvm->cfg.nrcpus, kvm->cfg.guest_name);
 	} else if (kvm->cfg.firmware_filename) {
-		pr_info("# %s run --firmware %s -m %Lu -c %d --name %s", KVM_BINARY_NAME,
+		pr_info("# %s run --firmware %s -m %llu -c %d --name %s", KVM_BINARY_NAME,
 			kvm->cfg.firmware_filename,
 			(unsigned long long)kvm->cfg.ram_size >> MB_SHIFT,
 			kvm->cfg.nrcpus, kvm->cfg.guest_name);
