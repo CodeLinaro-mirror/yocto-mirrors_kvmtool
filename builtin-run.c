@@ -323,9 +323,23 @@ out_free:
 
 static void *kvm_cpu_thread(void *arg)
 {
+	cpu_set_t *affinity;
 	char name[16];
+	int ret;
 
 	current_kvm_cpu = arg;
+
+	/*
+	 * The thread sets its own affinity, before it runs the VCPU.
+	 * pthread_attr_setaffinity_np() could create the thread with it,
+	 * but is a glibc extension, which musl doesn't have.
+	 */
+	affinity = current_kvm_cpu->kvm->vcpu_affinity;
+	if (affinity) {
+		ret = sched_setaffinity(0, CPU_ALLOC_SIZE(NR_CPUS), affinity);
+		if (ret == -1)
+			die_perror("sched_setaffinity");
+	}
 
 	sprintf(name, "kvm-vcpu-%lu", current_kvm_cpu->cpu_id);
 	kvm__set_thread_name(name);
