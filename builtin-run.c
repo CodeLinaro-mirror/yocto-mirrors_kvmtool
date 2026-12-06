@@ -183,8 +183,10 @@ static int vcpu_affinity_parser(const struct option *opt, const char *arg, int u
 		die_perror("calloc");
 
 	ret = cpulist_parse(cpulist, cpumask);
-	if (ret)
+	if (ret) {
+		pr_err("Malformed or invalid VCPU affinity cpulist '%s'", cpulist);
 		goto out_free;
+	}
 
 	kvm->vcpu_affinity = CPU_ALLOC(NR_CPUS);
 	if (!kvm->vcpu_affinity)
@@ -195,9 +197,14 @@ static int vcpu_affinity_parser(const struct option *opt, const char *arg, int u
 	for_each_cpu(cpu, cpumask)
 		CPU_SET_S(cpu, setsize, kvm->vcpu_affinity);
 
+	if (!CPU_COUNT_S(setsize, kvm->vcpu_affinity)) {
+		pr_err("Empty VCPU affinity cpulist");
+		ret = -EINVAL;
+	}
+
 out_free:
 	free(cpumask);
-	return 0;
+	return ret;
 }
 
 #ifndef OPT_ARCH_RUN
